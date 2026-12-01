@@ -1,0 +1,9 @@
+/.env
+/vendor/
+/bootstrap/cache/*.php
+/database/*.sqlite*
+/storage/framework/cache/
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/
+!**/.gitkeep

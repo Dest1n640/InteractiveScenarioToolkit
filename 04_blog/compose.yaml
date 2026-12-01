@@ -1,0 +1,18 @@
+name: interactive-scenario-blog
+
+x-blog: &blog
+  build: .
+  image: interactive-scenario-blog
+  volumes:
+    - .:/app
+
+services:
+  blog:
+    <<: *blog
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports:
+      - "127.0.0.1:8051:8000"
+
+  scheduler:
+    <<: *blog
+    command: php artisan schedule:work
