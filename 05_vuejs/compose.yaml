@@ -1,0 +1,15 @@
+name: interactive-scenario-notes
+
+services:
+  notes:
+    init: true
+    build:
+      context: .
+      target: ${NOTES_MODE:-client}
+    ports:
+      - "127.0.0.1:8052:8000"
+    volumes:
+      - notes:/data
+
+volumes:
+  notes:

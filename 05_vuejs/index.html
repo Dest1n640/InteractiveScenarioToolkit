@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Заметки</title>
+    <link rel="stylesheet" href="pico.css">
+    <style>
+        :root { font-size: 100%; --pico-form-element-spacing-vertical: .5rem; }
+        body > main { max-width: 46rem; padding: 2rem 1rem; }
+        [v-cloak] { display: none; }
+        header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+        header { justify-content: space-between; margin-bottom: 1.5rem; }
+        h1, .row label, .row button { width: auto; margin: 0; }
+        button[type="button"] { background: none; border: 0; padding: .25rem 0; color: var(--pico-primary); text-decoration: underline; }
+        section { border-top: 1px solid var(--pico-muted-border-color); padding-top: 1rem; overflow-wrap: anywhere; }
+        h2 { font-size: 1.2rem; margin-bottom: .25rem; }
+        small { color: var(--pico-muted-color); }
+        section p { white-space: pre-wrap; margin-top: .5rem; }
+        [role="alert"] { color: #a42626; }
+    </style>
+    <script defer src="vue.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+<main id="app" data-storage="local" v-cloak>
+    <header>
+        <h1>Заметки</h1>
+        <small>{{ server ? 'На сервере' : 'В браузере' }}</small>
+    </header>
+
+    <form @submit.prevent="save">
+        <fieldset :disabled="busy || !loaded">
+            <label>Заголовок
+                <input ref="title" v-model="draft.title" required maxlength="120">
+            </label>
+            <label>Текст
+                <textarea v-model="draft.text" rows="3" required maxlength="10000"></textarea>
+            </label>
+            <label>Категория
+                <select v-model="draft.category">
+                    <option>Личное</option>
+                    <option>Учёба</option>
+                    <option>Работа</option>
+                </select>
+            </label>
+            <fieldset class="row">
+                <legend>Приоритет</legend>
+                <label><input type="radio" name="priority" v-model="draft.priority" value="Обычный">Обычный</label>
+                <label><input type="radio" name="priority" v-model="draft.priority" value="Высокий">Высокий</label>
+            </fieldset>
+            <div class="row">
+                <button type="submit">{{ draft.id ? 'Сохранить' : 'Добавить' }}</button>
+                <label><input type="checkbox" v-model="draft.pinned">Закрепить</label>
+                <button v-if="draft.id" type="button" @click="reset">Отмена</button>
+            </div>
+        </fieldset>
+    </form>
+
+    <p v-if="error" role="alert">{{ error }}</p>
+    <p v-else-if="!loaded" role="status">Загрузка…</p>
+    <p v-else-if="!notes.length">Заметок пока нет.</p>
+    <section v-for="note in sortedNotes" :key="note.id">
+        <h2>{{ note.title }}</h2>
+        <small>{{ note.category }} · {{ note.priority }} приоритет{{ note.pinned ? ' · Закреплено' : '' }}</small>
+        <p>{{ note.text }}</p>
+        <div class="row">
+            <button type="button" :disabled="busy" @click="edit(note)">Изменить</button>
+            <button type="button" :disabled="busy" @click="remove(note)">Удалить</button>
+        </div>
+    </section>
+</main>
+</body>
+</html>
